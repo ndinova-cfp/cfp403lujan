@@ -37,7 +37,31 @@ const AyudaModulo = {
         'El botón «?» de arriba explica la pantalla en la que estás.',
         'Al terminar, usá «Cerrar sesión», sobre todo en computadoras compartidas.'
       ],
-      ojo: ['Si no recordás tu contraseña, pedí en el CFP que la restablezcan (Regencia o Preceptoría).']
+      ojo: ['Si no recordás tu contraseña, pedí en el CFP que la restablezcan (Regencia o Preceptoría).'],
+      porRol: {
+        docente: {
+          pasos: [
+            'Ingresás con tu correo o tu DNI y tu contraseña.',
+            'La primera vez la plataforma te pide cambiar la contraseña provisoria por una personal: es obligatorio, y no podés usar tu DNI. Hasta hacerlo no se habilita nada más.',
+            'El menú de la izquierda muestra solo lo que corresponde a tu rol. En el celular se abre con el botón ☰.',
+            'Después podés volver a cambiarla cuando quieras con «Cambiar mi contraseña» (abajo del menú).',
+            'Con «Instalar la app» la plataforma queda como un ícono en tu celular o computadora.',
+            'El botón «?» de arriba explica la pantalla en la que estás.',
+            'Al terminar, usá «Cerrar sesión», sobre todo en computadoras compartidas.'
+          ]
+        },
+        admin: {
+          pasos: [
+            'Ingresás con tu correo o tu DNI y tu contraseña.',
+            'El menú de la izquierda muestra todo lo de tu rol. En el celular se abre con el botón ☰.',
+            'Con «Cambiar mi contraseña» (abajo del menú) ponés una clave propia.',
+            'Con «Verificación en 2 pasos» (abajo del menú, solo para el Director) activás un código de una aplicación autenticadora que se pide al ingresar. Si cambiás de celular, desactivala con el viejo y activala de nuevo.',
+            'Con «Instalar la app» la plataforma queda como un ícono en tu celular o computadora.',
+            'El botón «?» de arriba explica la pantalla en la que estás.',
+            'Al terminar, usá «Cerrar sesión», sobre todo en computadoras compartidas.'
+          ]
+        }
+      }
     },
 
     progreso: {
@@ -71,6 +95,7 @@ const AyudaModulo = {
           pasos: [
             'Abrí un trayecto con «Ver Clases y Actividades».',
             'Dentro del trayecto cargás clases, material y actividades, tomás asistencia, calificás y completás el libro de temas y la planificación.',
+            'Al tomar asistencia, si ese día no hubo clase (paro, jornada institucional, licencia u otro motivo) usá «Ese día no hubo clase»: la fecha no computa asistencia.',
             'En los trayectos sin módulos podés registrar bajas manuales; en los que tienen módulos la baja es automática. Reincorporar lo hacen Dirección, Regencia y Preceptoría.'
           ],
           ojo: ['Dirección y Regencia ven el libro de temas y la planificación; no los editan.']
@@ -186,7 +211,7 @@ const AyudaModulo = {
         'Cada preinscripción trae la ficha completa. Si hace falta, se corrige antes de confirmar.',
         'Cuando el CFP contacta a la persona y se confirma, «Confirmar» crea su cuenta (si no tenía) y la inscribe en el trayecto.',
         'La ficha en PDF se guarda sola en Drive, ordenada por ciclo y trayecto.',
-        'Desde el panel se abre o se cierra la inscripción online y se descarga el QR para imprimir.'
+        'Dirección y Regencia abren o cierran la inscripción online desde el panel y descargan el QR para imprimir; el resto del personal ve cómo está configurada.'
       ],
       ojo: ['Quien tiene la cuenta inactiva por cierre de año se reactiva sola al confirmarle una inscripción.'],
       porRol: {
@@ -309,10 +334,39 @@ const AyudaModulo = {
       }
     },
 
+    'libro-matriz': {
+      t: 'Libro matriz', roles: ['regente', 'admin', 'secretaria', 'preceptor'],
+      corto: 'N.º de curso, N.º de egresado y trayectos realizados.',
+      que: 'Registro de solo lectura que se arma solo con lo que ya se carga en la plataforma. No guarda datos propios.',
+      pasos: [
+        'Está dentro de «Documentos». Elegí «Cursos» o «Egresados» y, si querés, un ciclo o una búsqueda.',
+        'El N.º de curso es el «N° de Curso Oficial» de cada trayecto; el N.º de egresado es el que se asigna en «Fichas, Actas y Certificados».',
+        '«↻ Actualizar» vuelve a leer los datos; «Ver / descargar (PDF o Excel)» lo muestra en PDF y permite bajarlo en Excel.'
+      ],
+      ojo: ['Para cambiar un número hay que hacerlo donde se carga (el trayecto o el certificado); el libro lo refleja la próxima vez que se abre.']
+    },
+
+    inteligencia: {
+      t: 'Inteligencia de datos', roles: ['secretaria'],
+      corto: 'Matrícula, asistencia y bajas, solo lectura.',
+      que: 'Tablero con la matrícula, la asistencia y las bajas del CFP. Es de solo lectura: se mira, no se modifica nada.',
+      pasos: [
+        'Resumen: indicadores generales, asistencia por mes y trayectos.',
+        'Bajas y asistencia: dónde se van los estudiantes y cómo viene la asistencia.',
+        'Recorrido: de la inscripción al egreso.',
+        'Elegí el ciclo lectivo para comparar con otros años.'
+      ],
+      ojo: ['No muestra los estudiantes en riesgo ni tiene botones de acción: eso lo ven Dirección y Regencia.']
+    },
+
     dashboard: {
       t: 'Dashboard', roles: ['regente', 'admin'], corto: 'Panorama general del CFP.',
       que: 'Resumen de trayectos activos, matrícula, aprobados y certificados.',
-      pasos: ['Mirá los indicadores principales y el rendimiento por trayecto.', 'Las acciones rápidas llevan a las tareas más usadas.']
+      pasos: [
+        'Mirá los indicadores principales y el rendimiento por trayecto.',
+        'Las acciones rápidas llevan a las tareas más usadas.',
+        'Más abajo, «Inteligencia de datos» tiene cuatro vistas: Resumen, Prioridades (qué resolver primero y dónde se van los estudiantes), Mapa de riesgo (estudiantes en riesgo por trayecto y módulo) y Recorrido (de la inscripción al egreso).'
+      ]
     },
 
     'nuevo-trayecto': {
@@ -354,7 +408,12 @@ const AyudaModulo = {
     estadisticas: {
       t: 'Estadísticas', roles: ['regente', 'admin'], corto: 'Egreso, deserción y estudiantes en varios trayectos.',
       que: 'Datos para fundamentar decisiones de planificación.',
-      pasos: ['Agrupá por especialidad o por sector.', 'El % de egreso se calcula sobre trayectos ya finalizados; el % de deserción cuenta todas las bajas.']
+      pasos: [
+        'Agrupá por especialidad o por sector.',
+        'El % de egreso se calcula sobre trayectos ya finalizados; el % de deserción cuenta todas las bajas.',
+        'Al final está el panel de la encuesta de cierre: respuestas por trayecto, promedios de toda la institución, «Comparar trayectos y sectores» y «Exportar a Excel».'
+      ],
+      ojo: ['Con pocos casos los porcentajes y promedios engañan: mirá siempre la cantidad.']
     },
 
     auditoria: {
@@ -371,6 +430,7 @@ const AyudaModulo = {
     'btn-observaciones': 'observaciones', 'btn-licencias': 'licencias', 'btn-practicas': 'practicas', 'btn-cooperadora': 'cooperadora', 'btn-planilla': 'planilla',
     'btn-constancias': 'constancias', 'btn-trayectos': 'trayectos', 'btn-actas': 'actas',
     'btn-nuevo-trayecto': 'nuevo-trayecto', 'btn-novedades': 'novedades',
+    'btn-libro-matriz': 'libro-matriz', 'btn-inteligencia': 'inteligencia',
     'btn-usuarios': 'usuarios', 'btn-backups': 'backups', 'btn-estadisticas': 'estadisticas', 'btn-auditoria': 'auditoria'
   },
 
