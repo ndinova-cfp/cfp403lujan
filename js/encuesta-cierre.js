@@ -185,6 +185,147 @@ const EncuestaCierre = {
     }
   },
 
+  /* ---------- Dirección: comparar trayectos / sectores y exportar a Excel ---------- */
+  async respuestasPorTrayecto() {
+    const d = this.datosCiclo;
+    if (!d) return [];
+    const lista = (d.trayectos || []).filter(t => Number(t.respondieron) > 0);
+    return Promise.all(lista.map(async t => {
+      const { data, error } = await supabase.rpc('encuesta_cierre_resultados', { p_trayecto: Number(t.id), p_ciclo: null });
+      if (error) throw error;
+      return { t, resp: data.respuestas || [] };
+    }));
+  },
+
+  /* Promedio de cada escala y % de la primera opción de cada pregunta de opciones */
+  resumenGrupo(ps, resp) {
+    const f = { n: resp.length };
+    ps.forEach(p => {
+      if (p.tipo === 'escala') f[p.id] = this.promedio(resp, p.id);
+      else if (p.tipo === 'opcion' && (p.opciones || []).length) {
+        const v = resp.filter(x => x[p.id] !== undefined && x[p.id] !== '');
+        f[p.id] = v.length ? v.filter(x => String(x[p.id]) === String(p.opciones[0])).length / v.length : null;
+      }
+    });
+    return f;
+  },
+
+  agruparComparacion(por, modo) {
+    const g = new Map();
+    por.forEach(({ t, resp }) => {
+      const k = modo === 'sector' ? (t.sector || 'Sin sector') : t.nombre;
+      if (!g.has(k)) g.set(k, { k, sector: modo === 'sector' ? '' : (t.sector || ''), resp: [], trayectos: 0 });
+      const x = g.get(k); x.resp = x.resp.concat(resp); x.trayectos += 1;
+    });
+    return [...g.values()].sort((a, b) => a.k.localeCompare(b.k, 'es'));
+  },
+
+  async comparar(modo = 'trayecto') {
+    if (!this.esDireccion()) return;
+    try {
+      const cfg = await this.config();
+      const ps = cfg.preguntas || [];
+      const por = await this.respuestasPorTrayecto();
+      const cols = ps.map((p, i) => ({ p, i })).filter(x => x.p.tipo !== 'texto');
+      const filas = this.agruparComparacion(por, modo).map(g => ({ ...g, ...this.resumenGrupo(ps, g.resp) }));
+      const color = (p, v) => {
+        if (v === null || v === undefined) return '';
+        const r = p.tipo === 'escala' ? (v - 1) / 4 : v;   // 0 a 1
+        return r < 0.5 ? 'background:#fdecea' : r >= 0.75 ? 'background:#e7f5ec' : '';
+      };
+      const celda = (p, v) => `<td style="text-align:center;${color(p, v)}">${v === null || v === undefined ? '–' : (p.tipo === 'escala' ? this.fmt(v) : Math.round(v * 100) + '%')}</td>`;
+      const cuerpo = !filas.length ? '<p class="act-vacio">Todavía no hay respuestas en el ciclo ' + Number(this.ciclo) + '.</p>' : `
+        <div class="enc-acciones" style="margin-bottom:.6rem">
+          <button type="button" class="${modo === 'trayecto' ? 'act-btn' : 'act-btn-sec'}" onclick="EncuestaCierre.comparar('trayecto')">Por trayecto</button>
+          <button type="button" class="${modo === 'sector' ? 'act-btn' : 'act-btn-sec'}" onclick="EncuestaCierre.comparar('sector')">Por sector</button>
+        </div>
+        <p class="act-ayuda">Ciclo ${Number(this.ciclo)}. Las escalas muestran el promedio sobre 5; las preguntas de opciones, el porcentaje que eligió la primera opción. Rojo: por debajo de la mitad; verde: 75 % o más. Con pocas respuestas los números engañan: mirá siempre la cantidad.</p>
+        <div class="sec-tabla-wrap"><table class="sec-tabla"><thead><tr><th>${modo === 'sector' ? 'Sector' : 'Trayecto'}</th><th>Resp.</th>${cols.map(c => `<th title="${this.esc(c.p.enunciado)}">P${c.i + 1}</th>`).join('')}</tr></thead>
+          <tbody>${filas.map(f => `<tr><td class="sec-nombre">${this.esc(f.k)}${f.sector ? `<br><small>${this.esc(f.sector)}</small>` : ''}${modo === 'sector' ? `<br><small>${f.trayectos} trayecto(s)</small>` : ''}</td><td style="text-align:center"><b>${f.n}</b></td>${cols.map(c => celda(c.p, f[c.p.id])).join('')}</tr>`).join('')}</tbody></table></div>
+        <ul class="act-ayuda" style="margin-top:.6rem;padding-left:1.1rem">${cols.map(c => `<li><b>P${c.i + 1}</b> · ${this.esc(c.p.enunciado)}${c.p.tipo === 'opcion' ? ` <em>(% «${this.esc((c.p.opciones || [])[0] || '')}»)</em>` : ''}</li>`).join('')}</ul>`;
+      Actividades.modal('📈 Encuesta de cierre · Comparación', cuerpo,
+        `${filas.length ? '<button type="button" class="act-btn-sec" onclick="EncuestaCierre.exportarExcel()">⬇️ Exportar a Excel</button>' : ''}<button type="button" class="act-btn" onclick="Actividades.cerrarModal()">Cerrar</button>`, 1100);
+    } catch (err) {
+      Actividades.aviso('error', 'No se pudo armar la comparación', err.message || String(err));
+    }
+  },
+
+  async exportarExcel() {
+    if (!this.esDireccion()) return;
+    if (typeof ExcelJS === 'undefined') { alert('No se cargó el generador de Excel. Revisá la conexión y probá de nuevo.'); return; }
+    try {
+      const cfg = await this.config();
+      const ps = cfg.preguntas || [];
+      const por = await this.respuestasPorTrayecto();
+      if (!por.length) { Actividades.aviso('info', 'Sin respuestas', 'Todavía no hay respuestas en el ciclo ' + this.ciclo + '.'); return; }
+      const todas = por.reduce((a, x) => a.concat(x.resp), []);
+      const wb = new ExcelJS.Workbook();
+      const estilo = (ws, anchos) => {
+        ws.columns.forEach((c, i) => { c.width = anchos[i] || 12; });
+        const cab = ws.getRow(1);
+        cab.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        cab.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+        cab.eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F3A5F' } }; });
+        ws.views = [{ state: 'frozen', ySplit: 1 }];
+      };
+      const cols = ps.filter(p => p.tipo !== 'texto');
+      const encab = cols.map(p => p.tipo === 'opcion' ? `${p.enunciado} (% «${(p.opciones || [])[0] || ''}»)` : p.enunciado);
+      const num = (p, v) => v === null || v === undefined ? '' : (p.tipo === 'escala' ? Math.round(v * 10) / 10 : v);
+      const aplicarFmt = (ws, desde) => cols.forEach((p, j) => { if (p.tipo === 'opcion') ws.getColumn(desde + j).numFmt = '0%'; else ws.getColumn(desde + j).numFmt = '0.0'; });
+
+      // 1. Institución: distribución de cada pregunta
+      const wi = wb.addWorksheet('Institución');
+      wi.addRow(['N.º', 'Pregunta', 'Respuestas', 'Promedio (sobre 5)', 'Detalle']);
+      ps.forEach((p, i) => {
+        const v = todas.filter(x => x[p.id] !== undefined && x[p.id] !== '');
+        if (p.tipo === 'texto') { wi.addRow([i + 1, p.enunciado, v.length, '', 'Comentarios en la hoja «Comentarios»']); return; }
+        const ops = p.tipo === 'escala' ? ['1', '2', '3', '4', '5'] : (p.opciones || []);
+        const det = ops.map(o => `${o}: ${v.filter(x => String(x[p.id]) === String(o)).length}`).join(' · ');
+        const prom = p.tipo === 'escala' ? this.promedio(todas, p.id) : null;
+        wi.addRow([i + 1, p.enunciado, v.length, prom === null ? '' : Math.round(prom * 10) / 10, det]);
+      });
+      estilo(wi, [6, 60, 12, 16, 60]);
+      wi.getColumn(2).alignment = { wrapText: true, vertical: 'top' };
+
+      // 2. Por trayecto
+      const wt = wb.addWorksheet('Por trayecto');
+      wt.addRow(['Trayecto', 'Sector', 'Cierre', 'Estudiantes activos', 'Respondieron', ...encab]);
+      por.slice().sort((a, b) => a.t.nombre.localeCompare(b.t.nombre, 'es')).forEach(({ t, resp }) => {
+        const r = this.resumenGrupo(ps, resp);
+        wt.addRow([t.nombre, t.sector || '', t.fecha_cierre ? this.fecha(t.fecha_cierre) : '', Number(t.activos), resp.length, ...cols.map(p => num(p, r[p.id]))]);
+      });
+      estilo(wt, [38, 18, 12, 12, 12, ...cols.map(() => 18)]);
+      wt.getRow(1).height = 60; aplicarFmt(wt, 6);
+
+      // 3. Por sector
+      const wsx = wb.addWorksheet('Por sector');
+      wsx.addRow(['Sector', 'Trayectos con respuestas', 'Respondieron', ...encab]);
+      this.agruparComparacion(por, 'sector').forEach(g => {
+        const r = this.resumenGrupo(ps, g.resp);
+        wsx.addRow([g.k, g.trayectos, g.resp.length, ...cols.map(p => num(p, r[p.id]))]);
+      });
+      estilo(wsx, [26, 14, 12, ...cols.map(() => 18)]);
+      wsx.getRow(1).height = 60; aplicarFmt(wsx, 4);
+
+      // 4. Comentarios (sin nombres), solo si el usuario puede leerlos
+      const textos = ps.filter(p => p.tipo === 'texto');
+      if (textos.length) {
+        const wc = wb.addWorksheet('Comentarios');
+        wc.addRow(['Trayecto', 'Pregunta', 'Comentario']);
+        por.forEach(({ t, resp }) => textos.forEach(p => resp.forEach(x => { if (x[p.id]) wc.addRow([t.nombre, p.enunciado, String(x[p.id])]); })));
+        estilo(wc, [34, 40, 90]);
+        wc.getColumn(3).alignment = { wrapText: true, vertical: 'top' };
+      }
+
+      const archivo = `Encuesta-de-cierre-CFP403-${this.ciclo}.xlsx`;
+      wb.worksheets.forEach(h => { h.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }; });
+      if (window.VistaPDF) await VistaPDF.mostrar(wb, { archivo, titulo: `Encuesta de cierre · ciclo ${this.ciclo}` });
+      else { const buf = await wb.xlsx.writeBuffer(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf])); a.download = archivo; document.body.appendChild(a); a.click(); a.remove(); }
+    } catch (err) {
+      Actividades.aviso('error', 'No se pudo exportar', err.message || String(err));
+    }
+  },
+
   /* ---------- Dirección: panel en Estadísticas ---------- */
   async panelDireccion(idCont) {
     const cont = document.getElementById(idCont);
@@ -212,7 +353,9 @@ const EncuestaCierre = {
         ${escalas.length && (data.respuestas || []).length ? `<div class="enc-indicadores">${escalas.map(p => `<div><b>${this.fmt(this.promedio(data.respuestas, p.id))}</b><span>${this.esc(p.enunciado)}</span></div>`).join('')}</div>
           <p class="acta-ayuda">Promedios de toda la institución, sobre 5. Con pocas respuestas los promedios engañan: mirá siempre la cantidad.</p>` : ''}
         <div class="enc-acciones-pie">
-          ${(data.respuestas || []).length ? `<button type="button" class="act-btn" onclick="EncuestaCierre.detalleInstitucion()">📊 Ver todas las respuestas del ciclo</button>` : ''}
+          ${(data.respuestas || []).length ? `<button type="button" class="act-btn" onclick="EncuestaCierre.detalleInstitucion()">📊 Ver todas las respuestas del ciclo</button>
+          <button type="button" class="act-btn-sec" onclick="EncuestaCierre.comparar('trayecto')">📈 Comparar trayectos y sectores</button>
+          <button type="button" class="act-btn-sec" onclick="EncuestaCierre.exportarExcel()">⬇️ Exportar a Excel</button>` : ''}
         </div>
         ${(data.trayectos || []).length ? `<div class="sec-tabla-wrap"><table class="sec-tabla"><thead><tr><th>Trayecto</th><th>Cierre</th><th>Respondieron</th><th></th></tr></thead><tbody>
           ${data.trayectos.map(t => `<tr><td class="sec-nombre">${this.esc(t.nombre)}${t.sector ? `<br><small>${this.esc(t.sector)}</small>` : ''}</td>

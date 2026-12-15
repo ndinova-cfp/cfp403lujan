@@ -126,7 +126,8 @@ const AyudaModulo = {
           que: 'Una encuesta / autoevaluación institucional, igual para todos los trayectos. Se abre sola una semana antes del cierre de cada uno.',
           pasos: [
             'En «Estadísticas», abajo, está el resumen del ciclo: cuántos respondieron en cada trayecto y los promedios de toda la institución.',
-            'Con «Ver» abrís los resultados de un trayecto; con «Ver todas las respuestas del ciclo», los de todo el CFP.'
+            'Con «Ver» abrís los resultados de un trayecto; con «Ver todas las respuestas del ciclo», los de todo el CFP.',
+            'Con «Comparar trayectos y sectores» ves los promedios lado a lado; con «Exportar a Excel» te llevás el resumen, la comparación y los comentarios escritos (sin nombres).'
           ],
           ojo: ['Los resultados son siempre agrupados y sin nombres.', 'La encuesta se abre según la fecha de cierre del trayecto: conviene tenerla cargada en todos.']
         },
@@ -135,6 +136,7 @@ const AyudaModulo = {
           pasos: [
             'En «Estadísticas», abajo, está el resumen del ciclo: cuántos respondieron en cada trayecto y los promedios de toda la institución.',
             'Con «Ver» abrís los resultados de un trayecto; con «Ver todas las respuestas del ciclo», los de todo el CFP.',
+            'Con «Comparar trayectos y sectores» ves los promedios lado a lado; con «Exportar a Excel» te llevás el resumen, la comparación y los comentarios escritos (sin nombres).',
             'Con «Editar preguntas» cambiás las preguntas, cuántos días antes se abre, o la desactivás.'
           ],
           ojo: ['Los resultados son siempre agrupados y sin nombres.', 'La encuesta se abre según la fecha de cierre del trayecto: conviene tenerla cargada en todos.']
