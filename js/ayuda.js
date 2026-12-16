@@ -517,6 +517,8 @@ const AyudaModulo = {
           <div class="ayuda-acciones">
             <button type="button" class="btn btn-gold" onclick="AyudaModulo.iniciarRecorrido()">Ver recorrido guiado</button>
             <button type="button" class="btn btn-outline" onclick="AyudaModulo.descargarPDF()">Descargar guía en PDF</button>
+            <button type="button" class="btn btn-outline" onclick="AyudaModulo.abrirGuiaConCapturas()">Guía con capturas (PDF)</button>
+            ${rol === 'admin' ? '<button type="button" class="btn btn-outline" onclick="AyudaModulo.subirGuiasPersonal()">Subir guías del personal</button>' : ''}
           </div>
         </div>
         ${temas.map((t, i) => `
@@ -769,6 +771,54 @@ const AyudaModulo = {
     return String(t ?? '').replace(/☰/g, 'de tres rayas').replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '')
       .replace(/«\s+/g, '«').replace(/\s+»/g, '»').replace(/[‘’]/g, "'").replace(/[“”«»]/g, '"').replace(/[–—]/g, '-').replace(/[•●]/g, '-')
       .replace(/\r?\n/g, ' ').replace(/[^\x20-\x7E -ÿ]/g, '').replace(/\s{2,}/g, ' ').trim();
+  },
+
+  /* ---------- guía en PDF con capturas de pantalla ----------
+     Estudiante y docente: archivo público del sitio (guias/). Personal: bucket privado «guias»
+     de Supabase (guia-<rol>.pdf); cada rol baja solo el suyo y el Director las sube. */
+  PUBLICAS: { estudiante: 'guias/Guia-Estudiante.pdf', docente: 'guias/Guia-Docente.pdf' },
+  NOMBRES_ARCHIVO: { admin: 'Director', regente: 'Regente', secretaria: 'Secretaria', preceptor: 'Preceptor' },
+
+  aviso(icono, titulo, texto) {
+    if (typeof Swal !== 'undefined') Swal.fire({ icon: icono, title: titulo, text: texto, confirmButtonText: 'Entendido' });
+    else alert(titulo + '\n\n' + texto);
+  },
+
+  async abrirGuiaConCapturas() {
+    const rol = this.rol();
+    if (this.PUBLICAS[rol]) { window.open(this.PUBLICAS[rol], '_blank', 'noopener'); return; }
+    const sb = window.supabaseClient;
+    if (!sb || !this.NOMBRES_ARCHIVO[rol]) { this.aviso('info', 'Guía no disponible', 'No hay una guía con capturas para tu rol.'); return; }
+    const ventana = window.open('', '_blank');
+    try {
+      const { data, error } = await sb.storage.from('guias').createSignedUrl('guia-' + rol + '.pdf', 120);
+      if (error || !data || !data.signedUrl) throw new Error('no cargada');
+      if (ventana) ventana.location.href = data.signedUrl; else window.location.href = data.signedUrl;
+    } catch (e) {
+      if (ventana) ventana.close();
+      this.aviso('info', 'Guía todavía no cargada', 'La guía con capturas de tu rol aún no fue subida. Pedile a la Dirección que la cargue desde «Subir guías del personal».');
+    }
+  },
+
+  // Solo Director: elige los PDF del personal (el nombre debe incluir Director, Regente, Secretaria o Preceptor)
+  subirGuiasPersonal() {
+    if (this.rol() !== 'admin') return;
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'application/pdf'; inp.multiple = true;
+    inp.onchange = async () => {
+      const sb = window.supabaseClient; const ok = [], mal = [];
+      for (const f of Array.from(inp.files || [])) {
+        const n = f.name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+        const rol = Object.keys(this.NOMBRES_ARCHIVO).find(r => n.includes(this.NOMBRES_ARCHIVO[r].toLowerCase()));
+        if (!rol) { mal.push(f.name + ' (el nombre no dice Director, Regente, Secretaria ni Preceptor)'); continue; }
+        const { error } = await sb.storage.from('guias').upload('guia-' + rol + '.pdf', f, { upsert: true, contentType: 'application/pdf' });
+        if (error) mal.push(f.name + ' (' + error.message + ')'); else ok.push(this.NOMBRES_ARCHIVO[rol]);
+      }
+      if (!ok.length && !mal.length) return;
+      this.aviso(mal.length ? 'warning' : 'success', mal.length ? 'Carga con avisos' : 'Guías cargadas',
+        (ok.length ? 'Subidas: ' + ok.join(', ') + '. ' : '') + (mal.length ? 'No se pudo: ' + mal.join('; ') + '.' : ''));
+    };
+    inp.click();
   },
 
   async descargarPDF() {

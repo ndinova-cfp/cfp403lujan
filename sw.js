@@ -6,7 +6,7 @@
      rápido y para que funcione sin conexión (con la última versión descargada).
    Al cambiar este archivo, subir VERSION para que todos reciban la nueva.
    ========================================================================== */
-const VERSION = 'cfp403-app-v104';
+const VERSION = 'cfp403-app-v105';
 const BASICOS = ['./', './index.html', './manifest.json', './img/app/icono-192.png', './img/app/icono-512.png', './logo.png'];
 const EXTERNOS_OK = ['cdn.jsdelivr.net', 'unpkg.com', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
@@ -33,6 +33,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   const mismoSitio = url.origin === self.location.origin;
   if (!mismoSitio && !EXTERNOS_OK.includes(url.hostname)) return;   // Supabase y otros: directo a internet
+  if (mismoSitio && /\.pdf$/i.test(url.pathname)) return;           // guías en PDF: siempre de internet, sin guardar
 
   // Páginas: primero internet (para tener siempre la última versión); sin señal, la guardada
   if (req.mode === 'navigate') {
