@@ -93,10 +93,11 @@ const AyudaModulo = {
         docente: {
           que: 'Tus trayectos asignados (o suplencias) del ciclo.',
           pasos: [
-            'Abrí un trayecto con «Ver Clases y Actividades».',
+            'Abrí un trayecto con el botón «Gestor / CSV» de su tarjeta.',
             'Dentro del trayecto cargás clases, material y actividades, tomás asistencia, calificás y completás el libro de temas y la planificación.',
             'Al tomar asistencia, si ese día no hubo clase (paro, jornada institucional, licencia u otro motivo) usá «Ese día no hubo clase»: la fecha no computa asistencia.',
-            'En los trayectos sin módulos podés registrar bajas manuales; en los que tienen módulos la baja es automática. Reincorporar lo hacen Dirección, Regencia y Preceptoría.'
+            'Trayecto CON módulos: las clases y actividades se agrupan por módulo (más un grupo «General del trayecto»); la sábana tiene una columna por módulo, con sus fechas; cada módulo se aprueba con 70 o más (promedio de actividades y asistencia) y hay que aprobar uno para pasar al siguiente. La baja es automática: al cerrar un módulo con la nota por debajo de 70.',
+            'Trayecto SIN módulos: todas las actividades van en un único grupo; la sábana tiene una sola columna, «Promedio general», que sale del promedio de las actividades. Las bajas se registran a mano en la pestaña «Estudiantes y Sábana de Notas». Reincorporar lo hacen Dirección, Regencia y Preceptoría.'
           ],
           ojo: ['Dirección y Regencia ven el libro de temas y la planificación; no los editan.']
         },
