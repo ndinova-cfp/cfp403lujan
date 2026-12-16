@@ -269,7 +269,7 @@ const AyudaModulo = {
     },
 
     cooperadora: {
-      t: 'Cooperadora', roles: ['docente', 'preceptor', 'regente', 'admin', 'secretaria'],
+      t: 'Cooperadora', roles: ['preceptor', 'regente', 'admin', 'secretaria'],
       corto: 'Socios, caja, balance, PIA y nómina de la comisión.',
       que: 'Gestión de la Cooperadora Escolar.',
       pasos: [
@@ -282,10 +282,6 @@ const AyudaModulo = {
       ],
       ojo: ['No se pueden cargar movimientos con fecha fuera de un ejercicio creado: primero se crea el ejercicio siguiente.'],
       porRol: {
-        docente: {
-          que: 'Podés ver e imprimir la nómina de autoridades de la comisión directiva.',
-          pasos: ['Elegí el ejercicio y descargá el PDF para imprimir y firmar.'], ojo: []
-        },
         secretaria: {
           que: 'Podés ver el balance del mes y del año en curso, y la nómina de la comisión directiva.',
           pasos: ['Balance: totales por rubro del mes y año actuales.', 'Nómina de autoridades: elegí el ejercicio y descargá el PDF para imprimir y firmar.'],
@@ -540,7 +536,7 @@ const AyudaModulo = {
   // Accesos directos del cierre, según el rol (se muestran solo los que esa persona ve)
   ATAJOS: {
     estudiante: ['btn-progreso', 'btn-trayectos'],
-    docente: ['btn-trayectos', 'btn-novedades', 'btn-cooperadora'],
+    docente: ['btn-trayectos', 'btn-novedades'],
     preceptor: ['btn-seguimiento', 'btn-trayectos', 'btn-constancias'],
     regente: ['btn-dashboard', 'btn-trayectos', 'btn-seguimiento', 'btn-licencias'],
     admin: ['btn-dashboard', 'btn-trayectos', 'btn-seguimiento', 'btn-usuarios'],

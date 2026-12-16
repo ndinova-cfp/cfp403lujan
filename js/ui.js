@@ -151,9 +151,10 @@ const UI = {
     if (btnLic) btnLic.style.setProperty('display', (isAdmin || esSecretaria) ? 'flex' : 'none', 'important');
     const btnSec = document.getElementById('btn-secretaria');
     if (btnSec) btnSec.style.setProperty('display', (esSecretaria || isAdmin || rolNorm === 'preceptor') ? 'flex' : 'none', 'important');
-    // Cooperadora: carga (director, regente, preceptoría); secretaría ve balance; docentes solo ven la nómina; estudiantes no la ven.
+    // Cooperadora: carga (director, regente, preceptoría); secretaría ve balance y nómina; docentes y estudiantes no la ven
+    // (desde el paso 63 la base no entrega la nómina a docentes: tenía DNI y domicilio de la comisión).
     const btnCoop = document.getElementById('btn-cooperadora');
-    if (btnCoop) btnCoop.style.setProperty('display', rolNorm !== 'estudiante' ? 'flex' : 'none', 'important');
+    if (btnCoop) btnCoop.style.setProperty('display', (rolNorm !== 'estudiante' && rolNorm !== 'docente') ? 'flex' : 'none', 'important');
     // Inteligencia de datos: administración y regencia la ven en el Dashboard; Secretaría, en su propia pestaña (solo lectura)
     const btnInt = document.getElementById('btn-inteligencia');
     if (btnInt) btnInt.style.setProperty('display', esSecretaria ? 'flex' : 'none', 'important');
@@ -228,7 +229,7 @@ const UI = {
     }
     const isAdmin = Auth.esDireccion(perfil.rol);
     const rolPerfil = String(perfil.rol || '').toLowerCase().trim();
-    if (tabId === 'cooperadora' && rolPerfil === 'estudiante') tabId = 'trayectos';
+    if (tabId === 'cooperadora' && (rolPerfil === 'estudiante' || rolPerfil === 'docente')) tabId = 'trayectos';
     if (Auth.esSecretaria(rolPerfil) && !['secretaria', 'inteligencia', 'observaciones', 'cooperadora', 'actas', 'libro-matriz', 'licencias', 'ayuda'].includes(tabId)) tabId = 'secretaria';
     if (tabId === 'secretaria' && !(Auth.esSecretaria(rolPerfil) || isAdmin || rolPerfil === 'preceptor')) tabId = 'trayectos';
     if (tabId === 'estadisticas' && !isAdmin) tabId = 'trayectos';
