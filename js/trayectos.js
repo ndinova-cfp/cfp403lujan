@@ -315,6 +315,13 @@ const Trayectos = {
           </div>
         ` : '';
 
+        // Docentes y preceptores: botón visible para entrar al trayecto (antes solo se entraba haciendo clic en la tarjeta)
+        const accionesPersonal = (!esVistaPublica && !isAdmin && (esDocente || esPreceptor)) ? `
+          <div style="margin-top: 1.25rem; padding-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.08);">
+            ${accionGestionHTML.replace('<button class="btn btn-gold" style="', '<button class="btn btn-gold" style="width: 100%; ')}
+          </div>
+        ` : '';
+
         const accionEstudiante = (!esVistaPublica && esEstudiante) ? `
           <div style="margin-top: 1.25rem; padding-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.08);">
             <button class="btn btn-gold" style="width: 100%; padding: 0.5rem; font-size: 0.85rem; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;" onclick="event.stopPropagation(); ClasesModulo.abrirGestor(${Number(trayecto.id)}, Trayectos.nombreDe(${Number(trayecto.id)}))">
@@ -336,7 +343,7 @@ const Trayectos = {
                 ${Trayectos.esc(trayecto.descripcion)}
               </p>` : ''}
             </div>
-            ${accionesAdmin}
+            ${accionesAdmin}${accionesPersonal}
           `;
         } else {
           let modulosHTML = '';
@@ -375,7 +382,7 @@ const Trayectos = {
               <div style="margin-top: 0.5rem;">${modulosHTML}</div>
             </div>
             ${accionEstudiante}
-            ${accionesAdmin}
+            ${accionesAdmin}${accionesPersonal}
           `;
         }
 
