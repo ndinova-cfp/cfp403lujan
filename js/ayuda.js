@@ -129,6 +129,23 @@ const AyudaModulo = {
       }
     },
 
+    actividades: {
+      t: 'Publicar y corregir actividades', roles: ['docente'],
+      corto: 'Subir clases y actividades, y calificar lo que entregan.',
+      que: 'Cómo publicar una clase o actividad en tu trayecto y cómo corregir las entregas.',
+      pasos: [
+        'Entrá al trayecto con «Gestor / CSV» y abrí la pestaña «Clases y Actividades». Desplegá «Nueva publicación: clase, trabajo, cuestionario…».',
+        'Elegí el tipo: Material de clase (teoría o videos, sin entrega), Trabajo práctico (el estudiante entrega un link), Práctica en taller (la calificás vos con lista de cotejo), Cuestionario autocorregible, Respuesta escrita, Caso de diagnóstico o Presupuesto / cómputo.',
+        'Completá el título, el módulo (o «General del trayecto») y para quién es: todo el grupo o estudiantes puntuales. Agregá la consigna y, si querés, un link a material de lectura o video.',
+        'Si querés, indicá cuándo se publica y la fecha y hora límite (al estudiante se le avisa 2 días antes). Tildá «Es una evaluación» si cuenta como tal. Después tocá «Publicar».',
+        'En el Trabajo práctico y la Práctica en taller podés cargar una lista de cotejo (criterios): al corregir marcás cada uno como Logrado, Parcial o No logrado y la nota se calcula sola. Sin lista de cotejo, ponés la nota directamente.',
+        'En el Cuestionario autocorregible elegís los intentos permitidos y qué ve el estudiante al terminar; la nota se calcula sola con el mejor intento.',
+        'Para corregir, abrí «Entregas y Calificaciones» (pestaña «Para corregir» o «Todas») o tocá «Respuestas» en la actividad. Ahí ves quién entregó y quién falta; con «Copiar lista de quienes faltan» la podés pegar en un aviso.',
+        'Abrí a cada estudiante, completá la nota (0 a 100) y la devolución para el estudiante, y tocá «Guardar calificación». Las prácticas de taller se califican de a todo el grupo con «Planilla de taller».'
+      ],
+      ojo: ['Una actividad vencida y sin entregar cuenta como nota mínima (10).', 'Los recuperatorios son actividades personales y se promedian como una actividad más.']
+    },
+
     encuesta: {
       t: 'Encuesta de cierre', roles: ['estudiante', 'docente', 'regente', 'admin'],
       corto: 'Una encuesta breve al terminar cada trayecto.',
