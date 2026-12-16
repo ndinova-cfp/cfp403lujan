@@ -261,6 +261,9 @@ const Auth = {
       return false;
     }
     const obligatorio = !!opciones.obligatorio;
+    const dniPropio = String(this.usuarioActual?.dni || '').trim();
+    // Si la base rechaza la clave elegida, ya quedó guardada: la siguiente vuelta la pide como «actual»
+    let claveVigente = '';
 
     for (;;) {
       const { value: datos } = await Swal.fire({
@@ -277,7 +280,13 @@ const Auth = {
         allowEscapeKey: !obligatorio,
         confirmButtonText: 'Guardar',
         cancelButtonText: obligatorio ? 'Cerrar sesión' : 'Cancelar',
-        didOpen: (popup) => Auth.activarOjitos(popup),
+        didOpen: (popup) => {
+          Auth.activarOjitos(popup);
+          if (claveVigente) {
+            const ca = popup.querySelector('#clave-actual');
+            if (ca) { ca.value = claveVigente; popup.querySelector('#clave-nueva')?.focus(); }
+          }
+        },
         preConfirm: () => {
           const actual = document.getElementById('clave-actual').value;
           const nueva = document.getElementById('clave-nueva').value;
@@ -286,6 +295,9 @@ const Auth = {
           if (nueva.length < 8) { Swal.showValidationMessage('La contraseña nueva debe tener al menos 8 caracteres.'); return false; }
           if (nueva !== repetir) { Swal.showValidationMessage('Las contraseñas nuevas no coinciden.'); return false; }
           if (nueva === actual) { Swal.showValidationMessage('La contraseña nueva debe ser distinta de la actual.'); return false; }
+          if (obligatorio && dniPropio && (nueva === dniPropio || nueva.toUpperCase() === ('CFP403_' + dniPropio).toUpperCase())) {
+            Swal.showValidationMessage('No uses tu DNI ni la clave provisoria. Elegí otra contraseña.'); return false;
+          }
           return { actual, nueva };
         }
       });
@@ -317,11 +329,12 @@ const Auth = {
           return false;
         }
 
+        claveVigente = datos.nueva;
         if (obligatorio) {
           // La base verifica que ya no sea la clave provisoria y levanta la obligación
           const { error: errConf } = await supabase.rpc('confirmar_cambio_clave');
           if (errConf) {
-            this.avisar(/provisoria|inicial|igual/i.test(errConf.message) ? 'Elegí una contraseña distinta de la provisoria (no uses tu DNI).' : 'No se pudo confirmar el cambio: ' + errConf.message);
+            this.avisar(/provisoria|inicial|igual/i.test(errConf.message) ? 'Esa contraseña no sirve (es tu DNI o la provisoria). Elegí otra: la «actual» ya quedó cargada.' : 'No se pudo confirmar el cambio: ' + errConf.message);
             continue;
           }
           if (this.usuarioActual) { this.usuarioActual.debe_cambiar_clave = false; this.guardarPerfil(this.usuarioActual); }
