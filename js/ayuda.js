@@ -93,7 +93,11 @@ const AyudaModulo = {
         'Entrá en «Mi progreso» para ver tus trayectos y el estado de cada módulo.',
         'Un módulo se aprueba con 70 puntos o más.',
         'La nota de cada módulo combina el promedio de tus actividades y tu asistencia (si el trayecto la computa).',
-        'Los módulos se habilitan de a uno: para rendir el siguiente tenés que tener aprobado el anterior.'
+        'Los módulos se habilitan de a uno: para rendir el siguiente tenés que tener aprobado el anterior.',
+        'El círculo muestra tu promedio del trayecto. Para certificar tenés que aprobar todos los módulos con 70 o más.',
+        'En «Asistencia» ves el porcentaje de clases a las que fuiste. «Tarde» cuenta como presente; el ausente, justificado o no, cuenta como ausente. Los días en que no hubo clase no se computan.',
+        'Si ves «Necesitás recuperar», todavía no llegás a 70: entregá lo que te falta o consultá a tu docente por un recuperatorio.',
+        'Con «Ir a mis clases y actividades» pasás directo a lo que tenés para entregar.'
       ],
       ojo: [
         'Una actividad que no entregás a tiempo cuenta con la nota mínima (10) cuando vence el plazo.',
@@ -104,13 +108,19 @@ const AyudaModulo = {
     trayectos: {
       t: 'Trayectos formativos', roles: ['estudiante', 'docente', 'preceptor', 'regente', 'admin'],
       corto: 'Tus cursos: clases, actividades y asistencia.',
-      que: 'Lista de trayectos (cursos). Cada uno se abre con «Ver Clases y Actividades».',
+      que: 'Lista de trayectos (cursos). Cada uno se abre con «Ver Clases y Actividades» (estudiantes) o «Gestor / CSV» (personal).',
       pasos: [
-        'Entrá al trayecto con «Ver Clases y Actividades».',
-        'Ahí están las clases, el material y las actividades, ordenados por módulo.',
-        'Entregá cada actividad dentro del plazo que figura en la consigna.'
+        'Entrá al trayecto con «Ver Clases y Actividades». También podés llegar desde «Mi progreso» con «Ir a mis clases y actividades».',
+        'Arriba ves cuántas actividades tenés pendientes. Abajo están las clases, el material y las actividades, agrupados por módulo (o por «General del trayecto»).',
+        'Material de clase: es teoría, apuntes o videos; se abre con «Ver en pantalla» y no se entrega.',
+        'Trabajo práctico: pegá el link a tu trabajo (Google Drive, PDF o fotos) y tocá «Entregar». Asegurate de que el link se pueda abrir.',
+        'Cuestionario autocorregible: lo respondés en la plataforma y la nota se calcula sola. Puede tener un número limitado de intentos: se cuenta el mejor.',
+        'Respuesta escrita, Caso de diagnóstico y Presupuesto / cómputo: los resolvés en la plataforma y después los corrige tu docente, que te deja una devolución.',
+        'Práctica en taller: no se entrega online; la califica el docente en el taller.',
+        'Fijate en la fecha límite de cada actividad. Si una actividad vence y no la entregaste, cuenta con la nota mínima (10).',
+        'Algunas actividades son «solo para vos» (por ejemplo, un recuperatorio): las ves únicamente vos.'
       ],
-      ojo: ['Si un módulo aparece bloqueado (con un candado), hay que aprobar primero el anterior.'],
+      ojo: ['Si un módulo aparece bloqueado (con un candado), hay que aprobar primero el anterior.', 'Un módulo se aprueba con 70 o más. Si un módulo cierra por debajo de 70 podés quedar dado de baja del trayecto: consultá a tu docente o al CFP.'],
       porRol: {
         docente: {
           que: 'Tus trayectos asignados (o suplencias) del ciclo.',
@@ -126,7 +136,7 @@ const AyudaModulo = {
         preceptor: {
           que: 'Todos los trayectos del CFP.',
           pasos: [
-            'Entrá a un trayecto con «Ver Clases y Actividades» para ver estudiantes, asistencia y notas.',
+            'Entrá a un trayecto con el botón «Gestor / CSV» de su tarjeta para ver estudiantes, asistencia y notas.',
             'Registrá bajas manuales y reincorporaciones.',
             'Podés importar estudiantes a un trayecto desde un archivo CSV o Excel (carga masiva).'
           ],
