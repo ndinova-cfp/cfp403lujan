@@ -292,11 +292,11 @@ const Auth = {
           const nueva = document.getElementById('clave-nueva').value;
           const repetir = document.getElementById('clave-repetir').value;
           if (!actual || !nueva || !repetir) { Swal.showValidationMessage('Completá los tres campos.'); return false; }
-          if (nueva.length < 8) { Swal.showValidationMessage('La contraseña nueva debe tener al menos 8 caracteres.'); return false; }
+          if (nueva.length < 8) { Swal.showValidationMessage('La contraseña nueva debe tener al menos 8 caracteres. Conviene mezclar letras y números y no usar tu DNI.'); return false; }
           if (nueva !== repetir) { Swal.showValidationMessage('Las contraseñas nuevas no coinciden.'); return false; }
           if (nueva === actual) { Swal.showValidationMessage('La contraseña nueva debe ser distinta de la actual.'); return false; }
           if (obligatorio && dniPropio && (nueva === dniPropio || nueva.toUpperCase() === ('CFP403_' + dniPropio).toUpperCase())) {
-            Swal.showValidationMessage('No uses tu DNI ni la clave provisoria. Elegí otra contraseña.'); return false;
+            Swal.showValidationMessage('Esa contraseña no es segura: no puede ser tu DNI ni la clave provisoria. Elegí una de 8 o más caracteres que mezcle letras y números (por ejemplo, una palabra y una fecha que solo vos sepas). No se cambió nada.'); return false;
           }
           return { actual, nueva };
         }
