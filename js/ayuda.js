@@ -39,12 +39,34 @@ const AyudaModulo = {
       ],
       ojo: ['Si no recordás tu contraseña, pedí en el CFP que la restablezcan (Regencia o Preceptoría).'],
       porRol: {
-        docente: {
+        estudiante: {
+          que: 'Cómo ingresar la primera vez, cuidar tu cuenta y moverte por la plataforma.',
           pasos: [
-            'Ingresás con tu correo o tu DNI y tu contraseña.',
-            'La primera vez la plataforma te pide cambiar la contraseña provisoria por una personal: es obligatorio, y no podés usar tu DNI. Hasta hacerlo no se habilita nada más.',
+            'Entrá a cfp403lujan.com.ar (desde el celular o la computadora) y tocá «Ingresar / Registrarse».',
+            'Si el CFP ya te inscribió y te dio tu usuario y una clave provisoria: en la pestaña «Ingresar» escribí tu DNI (solo números, sin puntos) y esa contraseña, y tocá «Iniciar Sesión».',
+            'Si todavía no tenés cuenta: en la pestaña «Solicitar Cuenta» completá nombre y apellido, DNI y una contraseña propia de 8 caracteres o más, y tocá «Enviar Solicitud».',
+            'Una cuenta solicitada no se habilita sola: tiene que aprobarla el CFP (Dirección, Regencia o Preceptoría). Hasta entonces, al intentar ingresar vas a ver que está pendiente de aprobación. Probá de nuevo más tarde o consultá en el CFP.',
+            'Si el sistema dice que tu cuenta está inactiva, es porque no tenés una inscripción vigente: consultá en el CFP.',
+            'El campo «Rol de Ingreso» de la pantalla no cambia nada: tu rol lo define el CFP y el menú te muestra solo lo tuyo.',
+            'Una vez adentro, cambiá la contraseña por una personal con «Cambiar mi contraseña» (abajo del menú): ingresás la actual, la nueva (8 caracteres o más, que no sea tu DNI) y la repetís. Conviene hacerlo la primera vez.',
+            'Con «Instalar la app» la plataforma queda como un ícono en tu celular o computadora. En el celular el menú se abre con el botón ☰.',
+            'El botón «?» de arriba explica la pantalla en la que estás.',
+            'Al terminar, usá «Cerrar sesión», sobre todo en computadoras compartidas.'
+          ],
+          ojo: [
+            'Nunca compartas tu contraseña. El CFP no te la va a pedir.',
+            'Si no recordás tu contraseña, pedí en el CFP que la restablezcan (Regencia o Preceptoría): te la dejan provisoria y después la cambiás vos.'
+          ]
+        },
+        docente: {
+          que: 'Cómo ingresar la primera vez, cambiar la clave provisoria y moverte por la plataforma.',
+          pasos: [
+            'Entrá a cfp403lujan.com.ar y tocá «Ingresar / Registrarse». En la pestaña «Ingresar» escribí tu DNI (solo números, sin puntos) o tu correo, y la contraseña provisoria que te dio el CFP. Tocá «Iniciar Sesión».',
+            'La primera vez la plataforma abre el cartel «Tenés que cambiar tu contraseña»: es obligatorio y hasta hacerlo no se habilita nada más. Completá la contraseña actual (la provisoria), la nueva y repetí la nueva.',
+            'La contraseña nueva tiene que tener 8 caracteres o más y no puede ser tu DNI ni la provisoria. Conviene mezclar letras y números. Si elegís una que no sirve, la plataforma te avisa y no se cambia nada: elegí otra.',
+            'Si el cartel vuelve a aparecer, revisá que en «Contraseña actual» esté la clave con la que ingresaste y que la nueva cumpla lo anterior. Con «Cerrar sesión» salís sin cambiar.',
+            'Cuando se guarda, entrás a la plataforma. Después podés volver a cambiarla cuando quieras con «Cambiar mi contraseña» (abajo del menú).',
             'El menú de la izquierda muestra solo lo que corresponde a tu rol. En el celular se abre con el botón ☰.',
-            'Después podés volver a cambiarla cuando quieras con «Cambiar mi contraseña» (abajo del menú).',
             'Con «Instalar la app» la plataforma queda como un ícono en tu celular o computadora.',
             'El botón «?» de arriba explica la pantalla en la que estás.',
             'Al terminar, usá «Cerrar sesión», sobre todo en computadoras compartidas.'
